@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>XPANCE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Include Chart.js for Pie Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Include PDF.js for Real Client-Side PDF Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      background:#09090f;
+      color:white;
+      overflow-x:hidden;
+    }
+
+    .background{
+      position:fixed;
+      width:100%;
+      height:100%;
+      background:
+      radial-gradient(circle at top left,#7b61ff33,transparent 30%),
+      radial-gradient(circle at bottom right,#9333ea33,transparent 30%);
+      z-index:-1;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:auto;
+      padding:30px;
+    }
+
+    .navbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:40px;
+    }
+
+    .logo{
+      font-size:28px;
+      font-weight:700;
+      background:linear-gradient(90deg,#7B61FF,#A855F7);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .nav-btn{
+      padding:12px 22px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(135deg,#7B61FF,#A855F7);
+      color:white;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .nav-btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 10px 30px #7b61ff55;
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      align-items:center;
+      gap:50px;
+      margin-top:50px;
+    }
+
+    .hero-text h1{
+      font-size:65px;
+      line-height:1.1;
+      margin-bottom:20px;
+    }
+
+    .hero-text span{
+      background:linear-gradient(90deg,#7B61FF,#A855F7);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero-text p{
+      color:#b5b5c3;
+      margin-bottom:30px;
+      line-height:1.8;
+    }
+
+    .cta-btn{
+      padding:16px 30px;
+      border:none;
+      border-radius:18px;
+      background:linear-gradient(135deg,#7B61FF,#A855F7);
+      color:white;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.4s;
+    }
+
+    .cta-btn:hover{
+      transform:translateY(-5px);
+      box-shadow:0 20px 40px #7b61ff55;
+    }
+
+    .dashboard{
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.08);
+      backdrop-filter:blur(20px);
+      padding:30px;
+      border-radius:30px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .balance-card{
+      background:linear-gradient(135deg,#7B61FF,#A855F7);
+      padding:30px;
+      border-radius:24px;
+      margin-bottom:25px;
+    }
+
+    .balance-card h3{
+      opacity:0.8;
+      margin-bottom:10px;
+    }
+
+    .balance-card h1{
+      font-size:42px;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+
+    .card{
+      background:rgba(255,255,255,0.04);
+      padding:22px;
+      border-radius:22px;
+      transition:0.3s;
+      border:1px solid rgba(255,255,255,0.05);
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+      background:rgba(255,255,255,0.07);
+    }
+
+    .card p{
+      color:#aaa;
+      margin-bottom:10px;
+    }
+
+    .card h2{
+      font-size:28px;
+    }
+
+    .transactions{
+      margin-top:70px;
+    }
+
+    .section-title{
+      font-size:32px;
+      margin-bottom:25px;
+    }
+
+    .transaction-list{
+      display:grid;
+      gap:18px;
+    }
+
+    .transaction{
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.05);
+      border-radius:20px;
+      padding:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      transition:0.3s;
+    }
+
+    .transaction:hover{
+      transform:scale(1.02);
+    }
+
+    .left{
+      display:flex;
+      align-items:center;
+      gap:15px;
+    }
+
+    .icon{
+      width:55px;
+      height:55px;
+      border-radius:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      background:linear-gradient(135deg,#7B61FF,#A855F7);
+    }
+
+    .amount{
+      font-size:22px;
+      font-weight:600;
+    }
+
+    .food{
+      color:#4ade80;
+    }
+
+    .shopping{
+      color:#facc15;
+    }
+
+    .travel{
+      color:#60a5fa;
+    }
+
+    .floating-btn{
+      position:fixed;
+      bottom:30px;
+      right:30px;
+      width:70px;
+      height:70px;
+      border:none;
+      border-radius:50%;
+      background:linear-gradient(135deg,#7B61FF,#A855F7);
+      color:white;
+      font-size:34px;
+      cursor:pointer;
+      box-shadow:0 20px 40px #7b61ff55;
+      transition:0.3s;
+    }
+
+    .floating-btn:hover{
+      transform:scale(1.1);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+    }
+    .modal-content {
+      background: #1e1e2d;
+      margin: 10% auto;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .close-btn {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close-btn:hover {
+      color: white;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: white;
+      font-size: 16px;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #7B61FF;
+    }
+    .income {
+      color: #4ade80;
+    }
+
+    /* Light Mode Styles */
+    body.light-mode {
+      background: #f8f9fa;
+      color: #111827;
+    }
+    body.light-mode .dashboard,
+    body.light-mode .card,
+    body.light-mode .transaction,
+    body.light-mode .modal-content {
+      background: #ffffff;
+      border-color: rgba(0,0,0,0.1);
+      color: #111827;
+    }
+    body.light-mode .dashboard {
+      box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+    }
+    body.light-mode .card p,
+    body.light-mode .hero-text p,
+    body.light-mode .close-btn {
+      color: #4b5563;
+    }
+    body.light-mode .form-control {
+      background: #f3f4f6;
+      color: #111827;
+      border-color: rgba(0,0,0,0.1);
+    }
+
+    @media(max-width:900px){
+
+      .hero{
+        grid-template-columns:1fr;
+      }
+
+      .hero-text h1{
+        font-size:45px;
+      }
+
+      .cards{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="background"></div>
+
+  <div class="container">
+
+    <div class="navbar">
+      <div class="logo">XPANCE</div>
+      <div style="display: flex; gap: 15px;">
+        <button class="nav-btn" id="theme-toggle" style="padding: 12px; border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 20px;">☀️</button>
+        <span id="user-greeting" style="display: none; align-items: center; font-weight: 600;"></span>
+        <button class="nav-btn" id="upload-btn" style="display: none; background: #10b981;">📄 Upload PDF</button>
+        <input type="file" id="pdf-upload" accept="application/pdf" style="display: none;">
+        <button class="nav-btn" id="reset-btn" style="display: none; background: #ef4444;">🔄 Reset</button>
+        <button class="nav-btn" id="register-btn">Register</button>
+        <button class="nav-btn" id="login-btn">Login</button>
+      </div>
+    </div>
+
+    <div class="hero">
+
+      <div class="hero-text">
+        <h1>
+          Manage Your <span>Expenses</span> Like a Pro
+        </h1>
+
+        <p>
+          Take control of your money with one-click PDF statement
+          parsing, smart budget alerts, and beautiful real-time
+          spending analytics.
+        </p>
+
+        <button class="cta-btn" id="get-started-btn">
+          Get Started
+        </button>
+      </div>
+
+      <div class="dashboard" id="dashboard" style="display: none;">
+
+        <div class="balance-card">
+          <h3>Total Balance</h3>
+          <h1 id="balance-amount">₹0</h1>
+        </div>
+
+        <div class="cards">
+
+          <div class="card">
+            <p>Monthly Spending</p>
+            <h2 id="spending-amount">₹0</h2>
+          </div>
+
+          <div class="card">
+            <p style="display: flex; justify-content: space-between; align-items: center;">Budget Remaining <button id="set-budget-btn" style="background: rgba(123,97,255,0.2); border: none; color: #7B61FF; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Set Budget</button></p>
+            <h2 id="budget-amount">₹0</h2>
+          </div>
+
+          <div class="card">
+            <p>Food Expense</p>
+            <h2 id="food-amount">₹0</h2>
+          </div>
+
+          <div class="card">
+            <p>Travel Expense</p>
+            <h2 id="travel-amount">₹0</h2>
+          </div>
+
+        </div>
+
+        <div class="chart-container" id="chart-container" style="display: none; background:rgba(255,255,255,0.04); padding:22px; border-radius:22px; margin-top:20px; border:1px solid rgba(255,255,255,0.05);">
+          <h3 style="margin-bottom: 20px;">Monthly Spending Breakdown</h3>
+          <div style="position: relative; height: 250px; display: flex; justify-content: center;">
+            <canvas id="spendingChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="transactions" id="transactions-section" style="display: none;">
+
+      <h2 class="section-title">
+        Recent Transactions
+      </h2>
+
+      <div class="transaction-list" id="transaction-list">
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <button class="floating-btn" id="add-btn" style="display: none;">+</button>
+
+  <div id="transaction-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="close-modal">&times;</span>
+      <h2 style="margin-bottom: 20px;">Add Transaction</h2>
+      <form id="transaction-form">
+        <input type="text" id="t-title" class="form-control" placeholder="Title (e.g., McDonald's)" required>
+        <input type="number" id="t-amount" class="form-control" placeholder="Amount" required min="1">
+        <select id="t-category" class="form-control" required>
+          <option value="Food">Food 🍔</option>
+          <option value="Shopping">Shopping 🛍️</option>
+          <option value="Travel">Travel 🚕</option>
+        </select>
+        <button type="submit" class="cta-btn" style="width: 100%;">Add Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="close-login-modal">&times;</span>
+      <h2 style="margin-bottom: 20px;">Login</h2>
+      <form id="login-form">
+        <input type="email" id="l-email" class="form-control" placeholder="Email" required>
+        <input type="password" id="l-password" class="form-control" placeholder="Password" required>
+        <button type="submit" class="cta-btn" style="width: 100%;">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="close-register-modal">&times;</span>
+      <h2 style="margin-bottom: 20px;">Register</h2>
+      <form id="register-form">
+        <input type="text" id="r-name" class="form-control" placeholder="Your Name" required>
+        <input type="email" id="r-email" class="form-control" placeholder="Email" required>
+        <input type="password" id="r-password" class="form-control" placeholder="Password" required>
+        <button type="submit" class="cta-btn" style="width: 100%;">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="budget-alert" style="display: none; position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(239,68,68,0.4); z-index: 1000; font-weight: 600; align-items: center; gap: 10px;">
+    ⚠️ Alert: You spent 40% more on Food this month!
+  </div>
+
+  <div id="over-budget-alert" style="display: none; position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(239,68,68,0.4); z-index: 1000; font-weight: 600; align-items: center; gap: 10px;">
+    🚨 Alert: You are out of budget!
+  </div>
+
+  <script>
+
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+
+      card.addEventListener('mousemove', (e) => {
+
+        const x = e.offsetX;
+        const y = e.offsetY;
+        const isLight = document.body.classList.contains('light-mode');
+        const baseBg = isLight ? '#ffffff' : 'rgba(255,255,255,0.04)';
+
+        card.style.background = `
+        radial-gradient(circle at ${x}px ${y}px,
+        rgba(123,97,255,0.25),
+        ${baseBg})
+        `;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.background = '';
+      });
+
+    });
+
+    // App State
+    let currentUserEmail = null;
+    let transactionsData = [];
+    let totalBalance = 0;
+    let monthlySpending = 0;
+    let budgetRemaining = 0;
+    let monthlyBudget = 0;
+    let foodExpense = 0;
+    let travelExpense = 0;
+    let shoppingExpense = 0;
+
+    // DOM Elements
+    const modal = document.getElementById('transaction-modal');
+    const addBtn = document.getElementById('add-btn');
+    const closeBtn = document.getElementById('close-modal');
+    const form = document.getElementById('transaction-form');
+    const transactionList = document.getElementById('transaction-list');
+
+    const loginModal = document.getElementById('login-modal');
+    const closeLoginBtn = document.getElementById('close-login-modal');
+    const loginForm = document.getElementById('login-form');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const registerModal = document.getElementById('register-modal');
+    const closeRegisterBtn = document.getElementById('close-register-modal');
+    const registerForm = document.getElementById('register-form');
+    const registerBtn = document.getElementById('register-btn');
+
+    const userGreeting = document.getElementById('user-greeting');
+    const dashboard = document.getElementById('dashboard');
+    const transactionsSection = document.getElementById('transactions-section');
+    let isLoggedIn = false;
+
+    const balanceEl = document.getElementById('balance-amount');
+    const spendingEl = document.getElementById('spending-amount');
+    const budgetEl = document.getElementById('budget-amount');
+    const foodEl = document.getElementById('food-amount');
+    const travelEl = document.getElementById('travel-amount');
+
+    // Chart.js Setup
+    let spendingChart;
+    Chart.defaults.color = '#aaa';
+    function updateChart() {
+      const ctx = document.getElementById('spendingChart');
+      if (!ctx) return;
+      
+      const data = {
+        labels: ['Food', 'Shopping', 'Travel'],
+        datasets: [{
+          data: [foodExpense, shoppingExpense, travelExpense],
+          backgroundColor: ['#4ade80', '#facc15', '#60a5fa'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      };
+
+      if (spendingChart) {
+        spendingChart.data.datasets[0].data = [foodExpense, shoppingExpense, travelExpense];
+        spendingChart.update();
+      } else {
+        spendingChart = new Chart(ctx, { type: 'doughnut', data: data, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } } });
+      }
+    }
+
+    function checkBudgetStatus() {
+      if (budgetEl) {
+        if (budgetRemaining < 0 && monthlyBudget > 0) {
+          budgetEl.style.color = '#ef4444';
+          const overBudgetAlert = document.getElementById('over-budget-alert');
+          if (overBudgetAlert) {
+            overBudgetAlert.style.display = 'flex';
+            setTimeout(() => { overBudgetAlert.style.display = 'none'; }, 6000);
+          }
+        } else {
+          budgetEl.style.color = '';
+        }
+      }
+    }
+
+    function saveUserData() {
+      if (!currentUserEmail) return;
+      const data = {
+        totalBalance, monthlySpending, budgetRemaining, monthlyBudget,
+        foodExpense, travelExpense, shoppingExpense, transactionsData
+      };
+      localStorage.setItem('xpance_data_' + currentUserEmail, JSON.stringify(data));
+    }
+
+    function loadUserData(email) {
+      const saved = JSON.parse(localStorage.getItem('xpance_data_' + email));
+      if (saved) {
+        totalBalance = saved.totalBalance || 0; monthlySpending = saved.monthlySpending || 0;
+        budgetRemaining = saved.budgetRemaining || 0; monthlyBudget = saved.monthlyBudget || 0;
+        foodExpense = saved.foodExpense || 0; travelExpense = saved.travelExpense || 0;
+        shoppingExpense = saved.shoppingExpense || 0; transactionsData = saved.transactionsData || [];
+      } else {
+        totalBalance = 0; monthlySpending = 0; budgetRemaining = 0; monthlyBudget = 0;
+        foodExpense = 0; travelExpense = 0; shoppingExpense = 0; transactionsData = [];
+      }
+      if (balanceEl) balanceEl.innerText = '₹' + totalBalance.toLocaleString();
+      if (spendingEl) spendingEl.innerText = '₹' + monthlySpending.toLocaleString();
+      if (budgetEl) budgetEl.innerText = '₹' + budgetRemaining.toLocaleString();
+      if (foodEl) foodEl.innerText = '₹' + foodExpense.toLocaleString();
+      if (travelEl) travelEl.innerText = '₹' + travelExpense.toLocaleString();
+      if (transactionList) {
+        transactionList.innerHTML = '';
+        transactionsData.forEach(t => {
+          const div = document.createElement('div'); div.className = 'transaction';
+          div.innerHTML = `<div class="left"><div class="icon">${t.icon}</div><div><h3>${t.title}</h3><p>${t.category}</p></div></div><div class="amount ${t.colorClass}">${t.sign}₹${t.amount}</div>`;
+          transactionList.appendChild(div);
+        });
+      }
+      updateChart(); checkBudgetStatus();
+    }
+
+    // Modal Listeners
+    addBtn.addEventListener('click', () => { modal.style.display = 'block'; });
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+    if (closeLoginBtn) closeLoginBtn.addEventListener('click', () => { loginModal.style.display = 'none'; });
+    if (closeRegisterBtn) closeRegisterBtn.addEventListener('click', () => { registerModal.style.display = 'none'; });
+    window.addEventListener('click', (e) => {
+      if (e.target == modal) { modal.style.display = 'none'; }
+      if (loginModal && e.target == loginModal) { loginModal.style.display = 'none'; }
+      if (registerModal && e.target == registerModal) { registerModal.style.display = 'none'; }
+    });
+
+    // Navigation & Hero Buttons
+    const loginBtn = document.getElementById('login-btn');
+    if (loginBtn) { 
+      loginBtn.addEventListener('click', () => { 
+        if (isLoggedIn) {
+          isLoggedIn = false;
+          currentUserEmail = null;
+          localStorage.removeItem('xpance_active_session');
+          transactionsData = [];
+          loginBtn.innerText = 'Login';
+          if (userGreeting) userGreeting.style.display = 'none';
+          if (dashboard) dashboard.style.display = 'none';
+          if (transactionsSection) transactionsSection.style.display = 'none';
+          if (addBtn) addBtn.style.display = 'none';
+          if (document.getElementById('upload-btn')) document.getElementById('upload-btn').style.display = 'none';
+          if (document.getElementById('chart-container')) document.getElementById('chart-container').style.display = 'none';
+          if (resetBtn) resetBtn.style.display = 'none';
+          if (registerBtn) registerBtn.style.display = 'block';
+          alert('Logged out successfully!');
+        } else {
+          if (loginModal) loginModal.style.display = 'block'; 
+        }
+      }); 
+    }
+
+    if (registerBtn) {
+      registerBtn.addEventListener('click', () => {
+        if (registerModal) registerModal.style.display = 'block';
+      });
+    }
+
+    const getStartedBtn = document.getElementById('get-started-btn');
+    if (getStartedBtn) { 
+      getStartedBtn.addEventListener('click', () => { 
+        if (isLoggedIn) { if (modal) modal.style.display = 'block'; } 
+        else { if (loginModal) loginModal.style.display = 'block'; }
+      }); 
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailInput = document.getElementById('l-email').value;
+        const passwordInput = document.getElementById('l-password').value;
+        let users = JSON.parse(localStorage.getItem('xpance_users')) || {};
+        if (!users[emailInput]) {
+          alert('User not registered! Please register first.');
+          return;
+        }
+        if (users[emailInput].password !== passwordInput) {
+          alert('Incorrect password! Please try again.');
+          return;
+        }
+        let userName = users[emailInput].name;
+        currentUserEmail = emailInput;
+        localStorage.setItem('xpance_active_session', currentUserEmail);
+        isLoggedIn = true;
+        loadUserData(currentUserEmail);
+        if (loginModal) loginModal.style.display = 'none';
+        loginForm.reset();
+        if (loginBtn) loginBtn.innerText = 'Logout';
+        if (userGreeting) { userGreeting.innerText = `Welcome, ${userName}!`; userGreeting.style.display = 'flex'; }
+        if (dashboard) dashboard.style.display = 'block';
+        if (transactionsSection) transactionsSection.style.display = 'block';
+        if (addBtn) addBtn.style.display = 'block';
+        if (document.getElementById('upload-btn')) document.getElementById('upload-btn').style.display = 'block';
+        if (document.getElementById('chart-container')) document.getElementById('chart-container').style.display = 'block';
+        if (resetBtn) resetBtn.style.display = 'block';
+        if (registerBtn) registerBtn.style.display = 'none';
+        alert(`Welcome to XPANCE, ${userName}!`);
+      });
+    }
+
+    if (registerForm) {
+      registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('r-name').value;
+        const emailInput = document.getElementById('r-email').value;
+        const passwordInput = document.getElementById('r-password').value;
+
+        let users = JSON.parse(localStorage.getItem('xpance_users')) || {};
+        if (users[emailInput]) {
+          alert('User already exists! Please login.');
+          return;
+        }
+
+        users[emailInput] = { name: nameInput || 'User', password: passwordInput };
+        localStorage.setItem('xpance_users', JSON.stringify(users));
+        currentUserEmail = emailInput;
+        localStorage.setItem('xpance_active_session', currentUserEmail);
+        alert('Registration successful! Please login now.');
+        if (registerModal) registerModal.style.display = 'none';
+        registerForm.reset();
+        if (loginModal) loginModal.style.display = 'block';
+      });
+    }
+
+    // Set Budget Logic
+    const setBudgetBtn = document.getElementById('set-budget-btn');
+    if (setBudgetBtn) {
+      setBudgetBtn.addEventListener('click', () => {
+        const budgetInput = prompt("Enter your total monthly budget (₹):", monthlyBudget || "0");
+        if (budgetInput !== null && !isNaN(budgetInput)) {
+          monthlyBudget = parseFloat(budgetInput);
+          budgetRemaining = monthlyBudget - monthlySpending;
+          saveUserData();
+          loadUserData(currentUserEmail);
+        }
+      });
+    }
+
+    // Reset Data Logic
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm("Are you sure you want to reset all your data? This cannot be undone.")) {
+          totalBalance = 0; monthlySpending = 0; budgetRemaining = monthlyBudget; foodExpense = 0; travelExpense = 0; shoppingExpense = 0;
+          transactionsData = [];
+          saveUserData(); loadUserData(currentUserEmail);
+          alert("All data has been reset successfully!");
+        }
+      });
+    }
+
+    // PDF Upload Mock Simulation
+    const uploadBtn = document.getElementById('upload-btn');
+    const pdfUpload = document.getElementById('pdf-upload');
+    const budgetAlert = document.getElementById('budget-alert');
+
+    if (uploadBtn && pdfUpload) {
+      uploadBtn.addEventListener('click', () => pdfUpload.click());
+      
+      pdfUpload.addEventListener('change', async (e) => {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const originalText = uploadBtn.innerText;
+          uploadBtn.innerText = '⚙️ Reading PDF Text...';
+          
+          try {
+            // Real file reading using PDF.js
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            
+            let fullText = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const content = await page.getTextContent();
+              const strings = content.items.map(item => item.str);
+              fullText += strings.join(' ') + ' ';
+            }
+            
+            // Real Regex to extract known merchants and their transaction amounts from text
+            const regex = /(swiggy|zomato|amazon|myntra|flipkart|uber|ola|irctc|mcdonald|starbucks|dominos|kfc)[^\d]{1,40}?((?:\d+,)*\d+\.\d{2}|\d+)/gi;
+            const parsedData = [];
+            let match;
+            
+            while ((match = regex.exec(fullText)) !== null) {
+              const merchant = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+              const amount = parseFloat(match[2].replace(/,/g, ''));
+              
+              if (amount > 0 && amount < 100000) {
+                let category = 'Shopping';
+                if (['Swiggy', 'Zomato', 'Mcdonald', 'Starbucks', 'Dominos', 'Kfc'].includes(merchant)) category = 'Food';
+                if (['Uber', 'Ola', 'Irctc'].includes(merchant)) category = 'Travel';
+                parsedData.push({ title: merchant, amount: amount, category: category });
+              }
+            }
+
+            uploadBtn.innerText = originalText;
+            pdfUpload.value = '';
+
+            if (parsedData.length === 0) {
+              alert("No recognizable transactions (Swiggy, Amazon, etc.) found in this PDF!");
+              return;
+            }
+            
+            let monthlyFood = 0;
+            parsedData.forEach(t => {
+               totalBalance -= t.amount;
+               monthlySpending += t.amount;
+               budgetRemaining = monthlyBudget - monthlySpending;
+               if (t.category === 'Food') { foodExpense += t.amount; monthlyFood += t.amount; }
+               if (t.category === 'Travel') travelExpense += t.amount;
+               if (t.category === 'Shopping') shoppingExpense += t.amount;
+               
+               let icon = '🍔'; let colorClass = 'food';
+               if(t.category === 'Shopping') { icon = '🛍️'; colorClass = 'shopping'; }
+               else if(t.category === 'Travel') { icon = '🚕'; colorClass = 'travel'; }
+               
+               transactionsData.unshift({ title: t.title, amount: t.amount, category: t.category + ' (PDF Extracted)', icon: icon, colorClass: colorClass, sign: '-' });
+            });
+            
+            saveUserData();
+            loadUserData(currentUserEmail);
+            
+            if (monthlyFood > 1000 && budgetAlert) { budgetAlert.style.display = 'flex'; setTimeout(() => { budgetAlert.style.display = 'none'; }, 6000); }
+            else { alert(`Successfully extracted ${parsedData.length} transactions from your PDF!`); }
+            
+          } catch (error) {
+            console.error("PDF Parsing Error: ", error);
+            alert("Failed to parse PDF. Make sure it is a readable text-based bank statement.");
+            uploadBtn.innerText = originalText;
+            pdfUpload.value = '';
+          }
+        }
+      });
+    }
+
+    // Handle Form Submit
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('t-title').value;
+      const amount = parseFloat(document.getElementById('t-amount').value);
+      const category = document.getElementById('t-category').value;
+      
+      let icon = '🍔';
+      let colorClass = 'food';
+      let sign = '-';
+      
+      if(category === 'Shopping') { icon = '🛍️'; colorClass = 'shopping'; }
+      else if(category === 'Travel') { icon = '🚕'; colorClass = 'travel'; }
+
+      // Update state
+      totalBalance -= amount;
+      monthlySpending += amount;
+      budgetRemaining = monthlyBudget - monthlySpending;
+      if (category === 'Food') foodExpense += amount;
+      if (category === 'Travel') travelExpense += amount;
+      if (category === 'Shopping') shoppingExpense += amount;
+
+      transactionsData.unshift({ title: title, amount: amount, category: category, icon: icon, colorClass: colorClass, sign: sign });
+      saveUserData();
+      loadUserData(currentUserEmail);
+
+      form.reset();
+      modal.style.display = 'none';
+    });
+
+    // Theme Toggle Logic
+    const themeToggleHtml = document.getElementById('theme-toggle');
+    if (themeToggleHtml) {
+      themeToggleHtml.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        themeToggleHtml.innerText = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+      });
+    }
+
+    // Auto-Login Check on Page Load
+    window.onload = () => {
+      const activeSession = localStorage.getItem('xpance_active_session');
+      if (activeSession) {
+        let users = JSON.parse(localStorage.getItem('xpance_users')) || {};
+        if (users[activeSession]) {
+          currentUserEmail = activeSession;
+          isLoggedIn = true;
+          loadUserData(currentUserEmail);
+          if (loginBtn) loginBtn.innerText = 'Logout';
+          if (userGreeting) { userGreeting.innerText = `Welcome, ${users[activeSession].name}!`; userGreeting.style.display = 'flex'; }
+          if (dashboard) dashboard.style.display = 'block';
+          if (transactionsSection) transactionsSection.style.display = 'block';
+          if (addBtn) addBtn.style.display = 'block';
+          if (document.getElementById('upload-btn')) document.getElementById('upload-btn').style.display = 'block';
+          if (document.getElementById('chart-container')) document.getElementById('chart-container').style.display = 'block';
+          if (resetBtn) resetBtn.style.display = 'block';
+          if (registerBtn) registerBtn.style.display = 'none';
+        }
+      }
+    };
+
+  </script>
+
+</body>
+</html>
